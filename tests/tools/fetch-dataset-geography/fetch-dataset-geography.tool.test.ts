@@ -17,8 +17,8 @@ import {
 
 import { sampleGeographyResponse } from '../../helpers/test-data.js';
 
-describe('FetchGeographyDatasetTool', () => {
-  let tool: FetchGeographyDatasetTool;
+describe('FetchDatasetGeographyTool', () => {
+  let tool: FetchDatasetGeographyTool;
 
   beforeEach(() => {
     tool = new FetchDatasetGeographyTool();
@@ -188,7 +188,7 @@ describe('FetchGeographyDatasetTool', () => {
 
       const response = await tool.handler(args);
       validateResponseStructure(response);
-      expect(response.content[0].text).toContain('Failed to fetch dataset metadata: Network error');
+      expect(response.content[0].text).toContain('Failed to fetch dataset geography levels: Network error');
     });
 
     it('should handle malformed JSON responses', async () => {
@@ -204,7 +204,7 @@ describe('FetchGeographyDatasetTool', () => {
 
       const response = await tool.handler(args);
       validateResponseStructure(response);
-      expect(response.content[0].text).toContain('Failed to fetch dataset metadata: Invalid JSON');
+      expect(response.content[0].text).toContain('Failed to fetch dataset geography levels: Invalid JSON');
     });
   });
 });
