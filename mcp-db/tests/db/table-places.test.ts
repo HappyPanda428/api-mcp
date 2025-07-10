@@ -40,7 +40,7 @@ describe('Places Table', () => {
 	  `);
 
 	  const expectedColumns: string[] = [
-	    'id', 'name', 'full_name', 'place_type', 'state_code', 
+	    'id', 'name', 'full_name', 'state_code', 
 	    'state_name', 'county_code', 'county_name', 'fips_code',
 	    'census_geoid', 'geography_code', 'parent_place_id',
 	    'latitude', 'longitude', 'population', 'land_area_sqkm',
@@ -90,7 +90,7 @@ describe('Places Table', () => {
 	    SELECT column_name, is_nullable 
 	    FROM information_schema.columns 
 	    WHERE table_name = 'places' 
-	    AND column_name IN ('name', 'place_type');
+	    AND column_name IN ('name');
 	  `);
 
 	  result.rows.forEach(row => {
@@ -106,7 +106,7 @@ describe('Places Table', () => {
 	    AND constraint_type = 'UNIQUE';
 	  `);
 
-	  expect(result.rows.length).toBeGreaterThanOrEqual(2); // At least the two UNIQUE constraints
+	  expect(result.rows.length).toBeGreaterThanOrEqual(2);
 	});
 
 	it('should have primary key', async () => {
@@ -146,7 +146,7 @@ describe('Places Table', () => {
 	  expect(hasNameIndex).toBe(true);
 
 	  // Should have multiple indexes
-	  expect(result.rows.length).toBeGreaterThan(5);
+	  expect(result.rows.length).toBeGreaterThan(6);
 	});
 
 	it('should allow inserting valid place data', async () => {
@@ -154,8 +154,8 @@ describe('Places Table', () => {
 	  
 	  try {
 	    const result: QueryResult<{ id: bigint }> = await client.query(`
-	      INSERT INTO places (name, place_type, year, census_geoid) 
-	      VALUES ('Test City', 'city', 2022, 'TEST123') 
+	      INSERT INTO places (name, year, census_geoid) 
+	      VALUES ('Test City', 2022, 'TEST123') 
 	      RETURNING id;
 	    `);
 	    
