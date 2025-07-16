@@ -3,6 +3,9 @@ dist/
 build/
 node_modules/
 
+#Test Folders
+mcp-db/tests/db/seeds/fixtures
+
 # Logs and temp files
 *.log
 tmp/
