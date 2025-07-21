@@ -2,15 +2,11 @@ import { spawn, ChildProcess } from 'child_process';
 import { rm } from 'node:fs/promises';
 import { promisify } from 'util';
 
+import { dbConfig } from './helpers/database-config';
+
 const sleep = promisify(setTimeout);
 
 export async function setup(): Promise<void> {
-  process.env.POSTGRES_HOST = 'localhost';
-  process.env.POSTGRES_PORT = '5434';  // Test database port
-  process.env.POSTGRES_DB = 'mcp_db_test';
-  process.env.POSTGRES_USER = 'mcp_user_test';
-  process.env.POSTGRES_PASSWORD = 'mcp_pass_test';
-  
   const isCI = process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true';
   
   if (!isCI) {
@@ -48,18 +44,10 @@ export async function setup(): Promise<void> {
   // Test connectivity
   console.log('Testing database connectivity...');
   const { Client } = await import('pg');
-  
-  const connectionConfig = {
-    host: process.env.POSTGRES_HOST || 'localhost',
-    port: parseInt(process.env.POSTGRES_PORT || '5434'),
-    database: process.env.POSTGRES_DB || 'mcp_db_test',
-    user: process.env.POSTGRES_USER || 'mcp_user_test',
-    password: process.env.POSTGRES_PASSWORD || 'mcp_pass_test',
-  };
 
   let retries = 15;
   while (retries > 0) {
-    const client = new Client(connectionConfig);
+    const client = new Client(dbConfig);
     
     try {
       await client.connect();
@@ -91,7 +79,30 @@ export async function teardown(): Promise<void> {
   const isCI = process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true';
   
   if (!isCI) {
-    console.log('Cleaning up test database...');
+    console.log('Cleaning up test database data...');
+    
+    // Clean up database before stopping containers
+    try {
+      const { Client } = await import('pg');
+
+      const client = new Client(dbConfig);
+      
+      await client.connect();
+      console.log('Connected to test database for cleanup...');
+      
+      // Clean up test data in geography_levels
+      await client.query('TRUNCATE geography_levels RESTART IDENTITY CASCADE');
+      console.log('✓ Cleaned geography_levels table');
+      
+      await client.end();
+      console.log('✓ Database cleanup completed');
+      
+    } catch (error) {
+      console.warn('Database cleanup failed (container may already be down):', error.message);
+      // Don't fail teardown if database cleanup fails
+    }
+    
+    console.log('Stopping test database containers...');
     
     const stopDb: ChildProcess = spawn('docker', ['compose', '--profile', 'test', 'down', '--volumes', '--remove-orphans'], {
       stdio: 'inherit'
