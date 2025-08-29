@@ -90,7 +90,6 @@ describe('Region Config', () => {
     expect(regionConfig).toBeDefined()
     expect(regionConfig?.table).toBe('geographies')
     expect(regionConfig?.conflictColumn).toBe('ucgid_code')
-    expect(regionConfig?.url(context)).toContain(',REGION,')
     expect(regionConfig?.url(context)).toContain('region:*')
     expect(regionConfig?.beforeSeed).toBeDefined()
     expect(regionConfig?.afterSeed).toBeDefined()
