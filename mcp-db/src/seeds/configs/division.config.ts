@@ -3,17 +3,13 @@ import { fileURLToPath } from 'url'
 import path from 'path'
 import { promises as fs } from 'fs'
 
+import { DivisionRegionMappingsType } from '../../schema/division_region_mappings.schema.js'
 import {
   GeographySeedConfig,
   GeographyContext,
 } from '../../schema/seed-config.schema.js'
-import { transformApiGeographyData } from '../../schema/geography.schema.js'
 import { createGeographyYear } from '../../helpers/geography-years.helper.js'
-
-type DivisionType = {
-  division_code: string
-  region_code: string
-}
+import { transformApiGeographyData } from '../../schema/geography.schema.js'
 
 export const parentDivisionSQL = `
   UPDATE geographies
@@ -43,13 +39,13 @@ export const DivisionConfig: GeographySeedConfig = {
 
     // Import Division < Region Relationship Since API is Missing Data
     const dataPath = path.join(__dirname, '../../../data')
-    const filePath = path.join(dataPath, 'division_regions.json')
+    const filePath = path.join(dataPath, 'division_region_mappings.json')
     const content = await fs.readFile(filePath, 'utf8')
     const data = JSON.parse(content)
 
     // Create a Map for Lookup and Record Association During Data Transformation
     const divisionToRegionMap = new Map<string, string>()
-    data.divisions.forEach((division: DivisionType) => {
+    data.divisions.forEach((division: DivisionRegionMappingsType) => {
       divisionToRegionMap.set(division.division_code, division.region_code)
     })
 
@@ -64,7 +60,9 @@ export const DivisionConfig: GeographySeedConfig = {
         if (regionCode !== undefined) {
           record.region_code = regionCode
         } else {
-          throw new Error(`No region code found for division: ${record.division_code}`)
+          throw new Error(
+            `No region code found for division: ${record.division_code}`,
+          )
         }
       } else {
         throw new Error(`Missing division_code for record`)

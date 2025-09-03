@@ -23,7 +23,10 @@ vi.mock('../../../src/helpers/geography-years.helper', async () => ({
 }))
 
 import { dbConfig } from '../../helpers/database-config'
-import { DivisionConfig, parentDivisionSQL } from '../../../src/seeds/configs/division.config'
+import {
+  DivisionConfig,
+  parentDivisionSQL,
+} from '../../../src/seeds/configs/division.config'
 import { normalizeSQL } from '../../helpers/normalize-sql'
 import { SeedRunner } from '../../../src/seeds/scripts/seed-runner'
 import { GeographyContext } from '../../../src/schema/seed-config.schema'
@@ -36,9 +39,7 @@ const cleanupWithRetry = async (client: Client) => {
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      await client.query(
-        'TRUNCATE TABLE geographies RESTART IDENTITY CASCADE',
-      )
+      await client.query('TRUNCATE TABLE geographies RESTART IDENTITY CASCADE')
       return // Success
     } catch (error: unknown) {
       if (error.code === '40P01' && attempt < maxRetries) {
@@ -58,7 +59,7 @@ const transformedData = [
     summary_level_code: '030',
     ucgid_code: '0300000US1',
     region_code: null,
-    division_code: "1",
+    division_code: '1',
     latitude: '44.0860059',
     longitude: '-70.6608882',
   },
@@ -179,7 +180,11 @@ describe('Division Config', () => {
         ],
       ]
 
-      await DivisionConfig.beforeSeed!(mockClient as Client, rawApiData, mockContext)
+      await DivisionConfig.beforeSeed!(
+        mockClient as Client,
+        rawApiData,
+        mockContext,
+      )
 
       expect(transformApiGeographyData).toHaveBeenCalledTimes(1)
       expect(callTracker).toHaveLength(1)
@@ -214,19 +219,23 @@ describe('Division Config', () => {
 
       vi.mocked(transformApiGeographyData).mockReturnValue(transformedData)
 
-      await DivisionConfig.beforeSeed!(mockClient as Client, rawApiData, mockContext)
+      await DivisionConfig.beforeSeed!(
+        mockClient as Client,
+        rawApiData,
+        mockContext,
+      )
 
       expect(rawApiData).toHaveLength(1)
       expect(rawApiData[0]).toEqual({
         name: 'New England Division',
         summary_level_code: '030',
         ucgid_code: '0300000US1',
-        region_code: "1",
+        region_code: '1',
         for_param: 'division:1',
         in_param: null,
-        division_code: "1",
+        division_code: '1',
         latitude: '44.0860059',
-        longitude: '-70.6608882'
+        longitude: '-70.6608882',
       })
     })
 
@@ -262,7 +271,11 @@ describe('Division Config', () => {
         return transformedData // Return directly, not wrapped in Promise
       })
 
-      await DivisionConfig.beforeSeed!(mockClient as Client, rawApiData, mockContext)
+      await DivisionConfig.beforeSeed!(
+        mockClient as Client,
+        rawApiData,
+        mockContext,
+      )
 
       expect(callSpy).toHaveBeenCalledTimes(1)
       expect(callSpy).toHaveBeenCalledWith(
@@ -326,7 +339,11 @@ describe('Division Config', () => {
         return transformedData // Return directly, not wrapped in Promise
       })
 
-      await DivisionConfig.beforeSeed!(mockClient as Client, rawApiData, mockContext)
+      await DivisionConfig.beforeSeed!(
+        mockClient as Client,
+        rawApiData,
+        mockContext,
+      )
 
       expect(mockContext.parentGeographies).toHaveProperty('divisions')
       expect(mockContext.parentGeographies.divisions.length).toEqual(1)
@@ -387,10 +404,10 @@ describe('Division Config', () => {
       // Get the SQL that was actually called
       const mockQuery = vi.mocked(mockClient.query)
       expect(mockQuery).toHaveBeenCalled()
-      
+
       // Get the first argument (the SQL string) from the last call
       const actualSQL = mockQuery.mock.calls[mockQuery.mock.calls.length - 1][0]
-      
+
       // Compare normalized versions
       expect(normalizeSQL(actualSQL)).toBe(normalizeSQL(parentDivisionSQL))
     })
