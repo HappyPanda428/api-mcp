@@ -22,6 +22,7 @@ vi.mock('../../../src/helpers/geography-years.helper', async () => ({
   createGeographyYear: vi.fn(),
 }))
 
+import { cleanupWithRetry } from '../../helpers/database-cleanup'
 import { dbConfig } from '../../helpers/database-config'
 import {
   StateConfig,
@@ -32,26 +33,6 @@ import { SeedRunner } from '../../../src/seeds/scripts/seed-runner'
 import { GeographyContext } from '../../../src/schema/seed-config.schema'
 import { transformApiGeographyData } from '../../../src/schema/geography.schema'
 import { createGeographyYear } from '../../../src/helpers/geography-years.helper'
-
-// Clean Up Geographies Table
-const cleanupWithRetry = async (client: Client) => {
-  const maxRetries = 3
-
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      await client.query('TRUNCATE TABLE geographies RESTART IDENTITY CASCADE')
-      return // Success
-    } catch (error: unknown) {
-      if (error.code === '40P01' && attempt < maxRetries) {
-        // Deadlock code detected
-        console.log(`Deadlock detected on attempt ${attempt}, retrying...`)
-        await new Promise((resolve) => setTimeout(resolve, attempt * 100)) // Exponential backoff
-      } else {
-        throw error // Re-throw if not a deadlock or max retries exceeded
-      }
-    }
-  }
-}
 
 const transformedData = [
   {
@@ -85,7 +66,7 @@ describe('State Config', () => {
     runner = new SeedRunner(databaseUrl)
     await runner.connect()
 
-    await cleanupWithRetry(client)
+    await cleanupWithRetry(client, ['geographies', 'summary_levels', 'years'])
   })
 
   afterEach(async () => {
